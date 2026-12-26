@@ -1,0 +1,24 @@
+{
+  "current": {
+    "db": {
+      "size": 1
+    },
+    "old": {
+      "size": 2
+    },
+    "stable": {
+      "size": 1
+    }
+  },
+  "desired": {
+    "db": {
+      "size": 2
+    },
+    "api": {
+      "size": 1
+    },
+    "stable": {
+      "size": 1
+    }
+  }
+}
