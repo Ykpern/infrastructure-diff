@@ -8,20 +8,30 @@ A change plan can be reviewed before a system is modified. This repository compa
 
 The core planner classifies creates, changes, deletes and unchanged keys. The independent rollback module produces operations with previous values, applies them to a copy of the state and builds and applies a reverse diff to check equivalence.
 
+### Forward and reverse state plans
+
+This chart describes in-memory state mutations only. The module checks both the forward result and restoration from a reverse diff.
+
 ```mermaid
 flowchart TD
-    A["Current and desired states"]
-    B["Generate infrastructure diff"]
-    C["Apply and reverse plan in memory"]
-    D["Verified change plan"]
-    A --> B
-    A --> C
-    B --> D
-    C --> D
-    D --> E["CLI or local HTTP response"]
+    A["Current and desired configuration maps"] --> B["Compare union of resource keys"]
+    B --> C{"Resource difference"}
+    C -->|New| D["Create"]
+    C -->|Removed| E["Delete and retain previous value"]
+    C -->|Changed| F["Update with old and new values"]
+    C -->|Equal| G["No operation"]
+    D --> H["Collect plan"]
+    E --> H
+    F --> H
+    G --> H
+    H --> I["Apply plan to copy of current state"]
+    I --> J["Check updated state against desired"]
+    J --> K["Record forward verification"]
+    I --> L["Diff updated state against original"]
+    L --> M["Apply rollback to updated state copy"]
+    M --> N["Check restored state against original"]
+    N --> O["Record rollback verification"]
 ```
-
-The two branches use the same input. `rollback_plan.py` contributes its own findings to the report assembled by `change_plan.py`, so the results can be inspected side by side.
 
 ## Getting started
 
